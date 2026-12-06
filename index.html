@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ead8e1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Body Project">
+<link rel="manifest" href="manifest.webmanifest">
+<title>GISELLE BODY PROJECT</title>
+<style>
+:root{--pink:#ead8e1;--pink2:#d8b9c8;--ink:#493b43;--muted:#887780;--cream:#fffaf8;--line:#eee3e8;--white:#fff;--green:#718b78;--shadow:0 8px 28px #60495712}
+*{box-sizing:border-box}body{margin:0;background:#f8f3f5;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;padding-bottom:86px}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#f1e2e8,#e4cbd7);border-radius:0 0 26px 26px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#806b76;font-weight:700}.brand{font-family:Georgia,serif;font-size:23px;letter-spacing:1px;margin:6px 0}.sub{font-size:12px;color:#806b76}
+main{max-width:720px;margin:auto;padding:16px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffdfc;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:#9b8992;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 7px}nav button b{font-size:19px;font-weight:500}nav button.active{color:#9b647e}
+.page{display:none}.page.active{display:block}
+h2{font-size:18px;margin:8px 0 12px}h3{font-size:14px;margin:0 0 10px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:15px;margin:10px 0;box-shadow:var(--shadow)}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px}.metric small{color:var(--muted);font-size:11px}.metric strong{display:block;font-size:23px;margin-top:4px;font-weight:650}
+input,select,textarea{width:100%;border:1px solid #e8dce2;border-radius:11px;background:#fffdfd;padding:11px;color:var(--ink);font:inherit;font-size:14px;margin:5px 0 10px}
+label{font-size:12px;color:var(--muted);display:block}button.primary{background:#a97790;color:white;border:0;border-radius:12px;padding:12px 16px;font-weight:650;width:100%;font-size:14px}
+button.secondary{background:#f5eaf0;color:#80596d;border:1px solid #ead8e1;border-radius:11px;padding:10px 12px;font-size:12px}
+button.danger{background:#fff0f0;color:#9a5555;border:1px solid #f0dada;border-radius:10px;padding:8px 10px}
+.progress{height:9px;border-radius:99px;background:#f2e9ed;overflow:hidden;margin:9px 0}.progress span{height:100%;display:block;background:#b8879e;border-radius:99px}
+.muted{color:var(--muted);font-size:12px}.tag{display:inline-block;background:#f7edf2;color:#936b80;border-radius:99px;padding:5px 9px;font-size:10px}
+.listitem{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.listitem:last-child{border:0}
+.checkline{display:flex;gap:9px;align-items:center;padding:9px 0;font-size:13px}.checkline input{width:auto;margin:0;accent-color:#a97790}
+.chart{height:150px;width:100%;display:block}.empty{color:#a3929b;font-size:12px;text-align:center;padding:24px 8px}
+.smallbtn{border:0;background:none;color:#9a6d83;font-size:12px;padding:5px}
+footer{text-align:center;color:#ab9ba2;font-size:10px;padding:15px}
+@media(min-width:650px){main{padding:22px}.brand{font-size:27px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">YOUR PERSONAL BODY MAKE PROJECT</div><div class="brand">GISELLE BODY PROJECT</div><div class="sub">Your best self starts today · DEC 2026 — JAN 2028</div></header>
+<main>
+<section id="home" class="page active">
+ <div class="row between"><h2>今日のダッシュボード</h2><span class="tag" id="today"></span></div>
+ <div class="card">
+  <div class="row between"><div><div class="muted">成人式まで</div><strong id="daysLeft" style="font-size:28px">—</strong><div class="muted">2028年1月を目標に</div></div><div style="font-size:35px">🎀</div></div>
+  <div class="progress"><span id="overallProgress" style="width:0%"></span></div><div class="muted" id="progressLabel">今日から積み重ねよう</div>
+ </div>
+ <div class="grid">
+  <div class="metric"><small>最新体重</small><strong id="currentWeight">64.8 kg</strong><small id="weightChange">初期値</small></div>
+  <div class="metric"><small>目標体重（仮）</small><strong id="targetWeight">52.0 kg</strong><small>変更は設定から</small></div>
+  <div class="metric"><small>最新体脂肪率</small><strong id="currentFat">— %</strong><small>記録がある場合</small></div>
+  <div class="metric"><small>今週の習慣達成</small><strong id="habitRate">0%</strong><small>チェック項目ベース</small></div>
+ </div>
+ <div class="card"><h3>今日のミッション</h3><div id="todayTasks"></div><div class="muted">完璧より継続。できなかった項目は明日また再開。</div></div>
+ <div class="card"><h3>体重の推移</h3><canvas id="weightChart" class="chart"></canvas><div class="muted">体重は日々変動するため、単日の増減ではなく傾向を見よう。</div></div>
+ <div class="card"><h3>今日のひとこと</h3><p id="coachQuote" style="font-size:14px;line-height:1.7;margin:0">小さな行動を積み重ねることが、いちばん確かな近道。</p></div>
+</section>
+
+<section id="food" class="page">
+ <h2>食事管理</h2>
+ <div class="card"><h3>食事を記録する</h3>
+  <label>日付</label><input type="date" id="mealDate">
+  <label>食事区分</label><select id="mealType"><option>朝食</option><option>昼食</option><option>夕食</option><option>間食</option></select>
+  <label>食べたもの・量</label><textarea id="mealDesc" rows="2" placeholder="例：ご飯、焼き鮭、味噌汁"></textarea>
+  <div class="grid"><div><label>カロリー（任意）</label><input type="number" id="mealCal" placeholder="kcal"></div><div><label>たんぱく質 g（任意）</label><input type="number" id="mealProtein" placeholder="g"></div><div><label>脂質 g（任意）</label><input type="number" id="mealFat" placeholder="g"></div><div><label>炭水化物 g（任意）</label><input type="number" id="mealCarb" placeholder="g"></div></div>
+  <label>写真（端末内に保存）</label><input type="file" id="mealPhoto" accept="image/*">
+  <button class="primary" onclick="addMeal()">食事を保存</button>
+ </div>
+ <div class="card"><h3>記録一覧</h3><div id="mealList" class="muted">まだ記録がありません。</div></div>
+ <div class="card"><h3>食事の基本ルール</h3><p class="muted" style="line-height:1.8">主食を抜かず、毎食たんぱく質源を取り入れ、野菜・果物・乳製品なども組み合わせよう。カロリーやPFCは記録の補助として使い、極端な制限や食事抜きには使わないこと。</p></div>
+</section>
+
+<section id="workout" class="page">
+ <h2>トレーニング</h2>
+ <div class="card"><h3>運動を記録する</h3>
+  <label>日付</label><input type="date" id="workDate">
+  <label>部位・種類</label><select id="workType"><option>背中</option><option>お尻</option><option>脚</option><option>体幹</option><option>全身</option><option>有酸素・ウォーキング</option><option>姿勢・モビリティ</option></select>
+  <label>メニュー・内容</label><textarea id="workDesc" rows="2" placeholder="例：ヒップリフト 12回×2セット"></textarea>
+  <div class="grid"><div><label>時間（分）</label><input type="number" id="workMin" placeholder="20"></div><div><label>きつさ</label><select id="workEffort"><option>軽め</option><option>ふつう</option><option>きつめ</option></select></div></div>
+  <button class="primary" onclick="addWorkout()">運動を保存</button>
+ </div>
+ <div class="card"><h3>部位別の考え方</h3><div class="listitem"><b>背中</b>：姿勢を支える筋力づくり</div><div class="listitem"><b>お尻・脚</b>：ヒップヒンジやスクワット系をフォーム重視で</div><div class="listitem"><b>体幹</b>：呼吸と腹圧を意識。腰を反らせない</div><div class="listitem"><b>姿勢</b>：痛みのない範囲で胸椎・股関節の可動性を整える</div><p class="muted">痛み、しびれ、めまいが出たら中止。個別の運動メニューは体力や既往歴に合わせて調整しよう。</p></div>
+ <div class="card"><h3>運動履歴</h3><div id="workList" class="muted">まだ記録がありません。</div></div>
+</section>
+
+<section id="body" class="page">
+ <h2>身体の変化を記録</h2>
+ <div class="card"><h3>体重・体脂肪率</h3>
+  <label>測定日</label><input type="date" id="measureDate">
+  <div class="grid"><div><label>体重 kg</label><input type="number" step=".1" id="measureWeight" placeholder="64.8"></div><div><label>体脂肪率 %</label><input type="number" step=".1" id="measureFat" placeholder="任意"></div></div>
+  <button class="primary" onclick="addMeasure()">測定を保存</button>
+ </div>
+ <div class="card"><h3>ボディサイズ（cm）</h3>
+  <label>測定日</label><input type="date" id="sizeDate">
+  <div class="grid"><div><label>ウエスト</label><input type="number" step=".1" id="waist"></div><div><label>ヒップ</label><input type="number" step=".1" id="hip"></div><div><label>太もも</label><input type="number" step=".1" id="thigh"></div><div><label>二の腕</label><input type="number" step=".1" id="arm"></div></div>
+  <button class="primary" onclick="addSize()">サイズを保存</button>
+ </div>
+ <div class="card"><h3>測定履歴</h3><div id="measureList" class="muted">まだ記録がありません。</div></div>
+ <div class="card"><h3>ビフォーアフター写真</h3><label>写真を選択（この端末内に保存）</label><input type="file" id="progressPhoto" accept="image/*"><label>メモ</label><input id="photoNote" placeholder="例：正面・リラックス状態"><button class="primary" onclick="addProgressPhoto()">写真を保存</button><div id="photoList"></div></div>
+</section>
+
+<section id="habits" class="page">
+ <h2>生活習慣・コンディション</h2>
+ <div class="card"><h3>今日のチェック</h3><div id="habitChecks"></div><button class="primary" onclick="saveHabits()">今日の習慣を保存</button></div>
+ <div class="card"><h3>体調メモ</h3><label>気分</label><select id="mood"><option>良い</option><option>ふつう</option><option>疲れ気味</option><option>落ち込み気味</option></select><label>体調・空腹感・月経などのメモ（任意）</label><textarea id="conditionNote" rows="3" placeholder="体調の変化や気づいたこと"></textarea><button class="primary" onclick="saveCondition()">体調を保存</button></div>
+ <div class="card"><h3>習慣の履歴</h3><div id="habitHistory" class="muted">まだ記録がありません。</div></div>
+</section>
+
+<section id="reports" class="page">
+ <h2>レポート</h2>
+ <div class="card"><h3>今月の記録</h3><div class="grid"><div class="metric"><small>食事記録</small><strong id="monthMeals">0</strong></div><div class="metric"><small>運動記録</small><strong id="monthWorkouts">0</strong></div><div class="metric"><small>測定回数</small><strong id="monthMeasures">0</strong></div><div class="metric"><small>習慣記録</small><strong id="monthHabits">0</strong></div></div></div>
+ <div class="card"><h3>振り返り</h3><label>今月できたこと</label><textarea id="reviewGood" rows="2"></textarea><label>難しかったこと</label><textarea id="reviewHard" rows="2"></textarea><label>来月の小さな目標</label><textarea id="reviewNext" rows="2"></textarea><button class="primary" onclick="saveReview()">振り返りを保存</button><div id="reviewList"></div></div>
+ <div class="card"><h3>データのバックアップ</h3><p class="muted">記録は基本的にこの端末のブラウザ内に保存されます。機種変更やブラウザのデータ消去に備えて、定期的に書き出してください。</p><button class="secondary" onclick="exportData()">データを書き出す（JSON）</button> <button class="secondary" onclick="document.getElementById('importFile').click()">バックアップを読み込む</button><input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)"></div>
+</section>
+
+
+<section id="coach" class="page">
+ <h2>専属ボディメイクコーチ</h2>
+ <div class="card">
+  <div class="row between"><h3>今日の分析</h3><span class="tag">記録ベース</span></div>
+  <p class="muted" style="line-height:1.7">食事・運動・体重・習慣の記録から、今日の状況と次の一歩を自動提案します。これは端末内のルールベース分析で、医療判断やAIによる写真解析ではありません。</p>
+  <button class="primary" onclick="renderCoach()">今日のコーチングを更新</button>
+ </div>
+ <div class="card"><h3>今のあなたへのフィードバック</h3><div id="coachAnalysis" style="font-size:14px;line-height:1.8">記録を読み込んでいます…</div></div>
+ <div class="card"><h3>次の24時間プラン</h3><div id="coachPlan" style="font-size:13px;line-height:1.8"></div></div>
+ <div class="card"><h3>停滞・変化のチェック</h3><div id="plateauAnalysis" style="font-size:13px;line-height:1.8"></div></div>
+ <div class="card"><h3>コーチへのメモ</h3><label>今日の体調・予定・困っていること</label><textarea id="coachMemo" rows="3" placeholder="例：今日はアルバイトで帰りが遅い／疲れ気味"></textarea><button class="primary" onclick="saveCoachMemo()">メモを保存</button><div id="coachMemoHistory"></div></div>
+</section>
+
+<section id="settings" class="page">
+ <h2>設定</h2>
+ <div class="card"><h3>目標設定</h3><label>現在の開始体重 kg</label><input type="number" step=".1" id="startWeight"><label>目標体重 kg（参考値）</label><input type="number" step=".1" id="goalWeight"><label>成人式の日付（予定日が分かったら変更）</label><input type="date" id="eventDate"><button class="primary" onclick="saveSettings()">設定を保存</button><p class="muted">目標体重は仮の目安。体格・健康状態・筋肉量を踏まえて調整し、数字を達成するために無理な減量はしないでください。</p></div>
+ <div class="card"><h3>このアプリについて</h3><p class="muted" style="line-height:1.8">このWebアプリはセルフ記録・振り返り用です。医療診断、栄養士による評価、AIによる画像解析は行いません。食事写真は保存できますが、写真から自動でカロリーや栄養素を推定する機能はありません。</p><button class="danger" onclick="resetAll()">全データを削除</button></div>
+</section>
+<footer>GISELLE BODY PROJECT · Small steps, lasting change.</footer>
+</main>
+<nav>
+<button class="active" data-page="home"><b>⌂</b>ホーム</button><button data-page="food"><b>♡</b>食事</button><button data-page="workout"><b>✧</b>運動</button><button data-page="body"><b>◉</b>身体</button><button data-page="habits"><b>✓</b>習慣</button><button data-page="reports"><b>▤</b>レポート</button><button data-page="coach"><b>✦</b>コーチ</button><button data-page="settings"><b>⚙</b>設定</button>
+</nav>
+<script>
+const KEY='gbp_v1';
+const today=()=>new Date().toISOString().slice(0,10);
+const defaults={settings:{startWeight:64.8,goalWeight:52,eventDate:'2028-01-10'},meals:[],workouts:[],measures:[],sizes:[],photos:[],habits:{},conditions:[],reviews:[],coachMemos:[]};
+let db=load();
+function load(){try{return {...structuredClone(defaults),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(defaults)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setDefaults(){['mealDate','workDate','measureDate','sizeDate'].forEach(id=>document.getElementById(id).value=today());}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.page).classList.add('active');renderAll()}));
+function addMeal(){let f=document.getElementById('mealPhoto').files[0];const item={id:Date.now(),date:mealDate.value||today(),type:mealType.value,desc:mealDesc.value,cal:mealCal.value,protein:mealProtein.value,fat:mealFat.value,carb:mealCarb.value};if(!item.desc.trim()&&!f)return alert('食べたものを入力するか写真を選択してください');if(f){const r=new FileReader();r.onload=()=>{item.photo=r.result;db.meals.unshift(item);save();clearMeal()};r.readAsDataURL(f)}else{db.meals.unshift(item);save();clearMeal()}}
+function clearMeal(){['mealDesc','mealCal','mealProtein','mealFat','mealCarb','mealPhoto'].forEach(x=>document.getElementById(x).value='')}
+function addWorkout(){let x={id:Date.now(),date:workDate.value||today(),type:workType.value,desc:workDesc.value,min:workMin.value,effort:workEffort.value};if(!x.desc.trim())return alert('メニュー内容を入力してください');db.workouts.unshift(x);save();workDesc.value='';workMin.value=''}
+function addMeasure(){let x={id:Date.now(),date:measureDate.value||today(),weight:measureWeight.value,fat:measureFat.value};if(!x.weight&&!x.fat)return alert('体重または体脂肪率を入力してください');db.measures.unshift(x);save();measureWeight.value='';measureFat.value=''}
+function addSize(){let x={id:Date.now(),date:sizeDate.value||today(),waist:waist.value,hip:hip.value,thigh:thigh.value,arm:arm.value};if(!x.waist&&!x.hip&&!x.thigh&&!x.arm)return alert('サイズを1つ以上入力してください');db.sizes.unshift(x);save();['waist','hip','thigh','arm'].forEach(x=>document.getElementById(x).value='')}
+function addProgressPhoto(){let f=progressPhoto.files[0];if(!f)return alert('写真を選択してください');let r=new FileReader();r.onload=()=>{db.photos.unshift({id:Date.now(),date:today(),note:photoNote.value,data:r.result});save();progressPhoto.value='';photoNote.value=''};r.readAsDataURL(f)}
+const tasks=['3食を基本に、食事を抜かない','たんぱく質を含む食品を食べる','体調に合わせて身体を動かす','水分をこまめにとる','睡眠・休息を確保する'];
+function habitHTML(){return tasks.map((t,i)=>`<label class="checkline"><input type="checkbox" class="habitbox" value="${i}" ${((db.habits[today()]||[]).includes(i))?'checked':''}>${t}</label>`).join('')}
+function saveHabits(){db.habits[today()]=[...document.querySelectorAll('.habitbox:checked')].map(x=>+x.value);save()}
+function saveCondition(){db.conditions.unshift({id:Date.now(),date:today(),mood:mood.value,note:conditionNote.value});save();conditionNote.value='';alert('体調を保存しました')}
+function saveSettings(){db.settings={startWeight:+startWeight.value||64.8,goalWeight:+goalWeight.value||52,eventDate:eventDate.value||'2028-01-10'};save();alert('設定を保存しました')}
+function saveReview(){db.reviews.unshift({id:Date.now(),month:today().slice(0,7),good:reviewGood.value,hard:reviewHard.value,next:reviewNext.value});save();reviewGood.value=reviewHard.value=reviewNext.value=''}
+function del(arr,id){if(confirm('この記録を削除しますか？')){db[arr]=db[arr].filter(x=>x.id!==id);save()}}
+function list(items,fn){return items.length?items.slice(0,30).map(fn).join(''):'<div class="empty">記録はまだありません</div>'}
+function renderAll(){
+ const d=today(),s=db.settings;todayEl.textContent=d;document.getElementById('today').textContent=d;
+ const latest=[...db.measures].sort((a,b)=>b.date.localeCompare(a.date))[0];const w=latest?.weight||s.startWeight;
+ currentWeight.textContent=Number(w).toFixed(1)+' kg';targetWeight.textContent=Number(s.goalWeight).toFixed(1)+' kg';currentFat.textContent=latest?.fat?Number(latest.fat).toFixed(1)+' %':'— %';
+ const prev=[...db.measures].filter(x=>x.weight).sort((a,b)=>a.date.localeCompare(b.date));weightChange.textContent=prev.length>1?`開始から ${(Number(w)-Number(prev[0].weight)).toFixed(1)} kg`:'開始体重を基準に記録';
+ const days=Math.max(0,Math.ceil((new Date(s.eventDate+'T00:00:00')-new Date(d+'T00:00:00'))/86400000));daysLeft.textContent=days+'日';
+ const total=Math.max(1,(new Date(s.eventDate)-new Date('2026-12-07'))/86400000);let p=Math.max(0,Math.min(100,(1-days/total)*100));overallProgress.style.width=p+'%';progressLabel.textContent=`プロジェクト期間の経過 ${Math.round(p)}%`;
+ let week=Object.entries(db.habits).filter(([k])=>(new Date(d)-new Date(k+'T00:00:00'))/86400000<7);let cnt=week.reduce((a,[,v])=>a+v.length,0);habitRate.textContent=Math.round(cnt/(Math.max(1,week.length)*tasks.length)*100)+'%';
+ todayTasks.innerHTML=tasks.map((t,i)=>`<label class="checkline"><input type="checkbox" onchange="toggleToday(${i},this.checked)" ${(db.habits[d]||[]).includes(i)?'checked':''}>${t}</label>`).join('');
+ mealList.innerHTML=list(db.meals,x=>`<div class="listitem"><div class="row between"><b>${esc(x.date)} · ${esc(x.type)}</b><button class="smallbtn" onclick="del('meals',${x.id})">削除</button></div>${esc(x.desc)} ${x.cal?`<span class="tag">${esc(x.cal)} kcal</span>`:''}${x.photo?`<div><img src="${x.photo}" style="width:90px;border-radius:9px;margin-top:7px"></div>`:''}</div>`);
+ workList.innerHTML=list(db.workouts,x=>`<div class="listitem"><div class="row between"><b>${esc(x.date)} · ${esc(x.type)}</b><button class="smallbtn" onclick="del('workouts',${x.id})">削除</button></div>${esc(x.desc)} <span class="muted">${esc(x.min||'—')}分 · ${esc(x.effort)}</span></div>`);
+ measureList.innerHTML=list(db.measures,x=>`<div class="listitem"><div class="row between"><b>${esc(x.date)}</b><button class="smallbtn" onclick="del('measures',${x.id})">削除</button></div>${x.weight?`体重 ${esc(x.weight)}kg`:''} ${x.fat?` · 体脂肪 ${esc(x.fat)}%`:''}</div>`)+list(db.sizes,x=>`<div class="listitem"><b>${esc(x.date)} サイズ</b> · ${['waist','hip','thigh','arm'].filter(k=>x[k]).map(k=>({waist:'ウエスト',hip:'ヒップ',thigh:'太もも',arm:'二の腕'}[k])+` ${esc(x[k])}cm`).join(' / ')}</div>`);
+ photoList.innerHTML=list(db.photos,x=>`<div class="listitem"><b>${esc(x.date)}</b> ${esc(x.note)} <button class="smallbtn" onclick="del('photos',${x.id})">削除</button><br><img src="${x.data}" style="width:100%;max-width:220px;border-radius:12px;margin-top:8px"></div>`);
+ habitChecks.innerHTML=habitHTML();habitHistory.innerHTML=list(Object.entries(db.habits).sort((a,b)=>b[0].localeCompare(a[0])).map(([date,vals])=>({id:date,date,vals})),x=>`<div class="listitem"><b>${esc(x.date)}</b> · ${x.vals.length}/${tasks.length}項目</div>`);
+ let m=d.slice(0,7);monthMeals.textContent=db.meals.filter(x=>x.date.startsWith(m)).length;monthWorkouts.textContent=db.workouts.filter(x=>x.date.startsWith(m)).length;monthMeasures.textContent=db.measures.filter(x=>x.date.startsWith(m)).length;monthHabits.textContent=Object.keys(db.habits).filter(x=>x.startsWith(m)).length;
+ reviewList.innerHTML=list(db.reviews,x=>`<div class="listitem"><b>${esc(x.month)}</b><p>できたこと：${esc(x.good)}</p><p>難しかったこと：${esc(x.hard)}</p><p>次月：${esc(x.next)}</p></div>`);
+ drawChart(prev);renderCoach();
+}
+function toggleToday(i,c){let a=db.habits[today()]||[];db.habits[today()]=c?[...new Set([...a,i])]:a.filter(x=>x!==i);localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function drawChart(data){let c=document.getElementById('weightChart'),ctx=c.getContext('2d'),w=c.clientWidth||300,h=150;c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);ctx.clearRect(0,0,w,h);if(data.length<2){ctx.fillStyle='#a3929b';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('体重を2回以上記録するとグラフが表示されます',w/2,75);return}let vals=data.map(x=>+x.weight),min=Math.min(...vals)-1,max=Math.max(...vals)+1;ctx.strokeStyle='#ead8e1';ctx.lineWidth=1;for(let i=0;i<4;i++){let y=15+i*38;ctx.beginPath();ctx.moveTo(12,y);ctx.lineTo(w-12,y);ctx.stroke()}ctx.strokeStyle='#a97790';ctx.lineWidth=2.5;ctx.beginPath();vals.forEach((v,i)=>{let x=12+i*(w-24)/(vals.length-1),y=15+(max-v)/(max-min)*114;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle='#a97790';vals.forEach((v,i)=>{let x=12+i*(w-24)/(vals.length-1),y=15+(max-v)/(max-min)*114;ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill()})}
+function exportData(){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.href=url;a.download='giselle-body-project-backup.json';a.click();URL.revokeObjectURL(url)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{db={...structuredClone(defaults),...JSON.parse(r.result)};save();alert('読み込みました')}catch(e){alert('ファイルを読み込めませんでした')}};r.readAsText(f)}
+function resetAll(){if(confirm('全ての記録を削除します。この操作は取り消せません。')){localStorage.removeItem(KEY);db=structuredClone(defaults);save()}}
+
+function saveCoachMemo(){let v=coachMemo.value.trim();if(!v)return alert('メモを入力してください');db.coachMemos.unshift({id:Date.now(),date:today(),text:v});coachMemo.value='';save();alert('コーチメモを保存しました')}
+function renderCoach(){
+ const d=today(),cut=new Date();cut.setDate(cut.getDate()-6);const since=cut.toISOString().slice(0,10);
+ const recentMeals=db.meals.filter(x=>x.date>=since&&x.date<=d);
+ const recentWork=db.workouts.filter(x=>x.date>=since&&x.date<=d);
+ const recentMeasures=db.measures.filter(x=>x.weight&&x.date>=since&&x.date<=d).sort((a,b)=>a.date.localeCompare(b.date));
+ const recentHabit=Object.entries(db.habits).filter(([k])=>k>=since&&k<=d);
+ const done=recentHabit.reduce((n,[,v])=>n+v.length,0),possible=recentHabit.length*tasks.length;
+ let analysis=[],plan=[];
+ if(recentMeals.length===0){analysis.push('直近7日間の食事記録がまだ少ないため、食事バランスの傾向は判断できません。まずは食べたものを責めずに記録してみよう。');plan.push('次の食事を1回だけ記録する。主食・たんぱく質源・野菜などを組み合わせる。')}
+ else {analysis.push(`直近7日間の食事記録は${recentMeals.length}件。記録できていること自体が前進です。`);let types=new Set(recentMeals.map(x=>x.type));if(types.size<3)plan.push('朝・昼・夕・間食を含め、抜けている食事区分も無理のない範囲で記録する。');else plan.push('今の食事リズムを維持し、毎食にたんぱく質源と主食を組み合わせる。')}
+ if(recentWork.length===0){analysis.push('直近7日間の運動記録はありません。休息も大切なので、まずは短い散歩や無理のないストレッチからで十分です。');plan.push('体調がよければ10〜20分の散歩、または痛みのない範囲の軽いモビリティを行う。')}
+ else {let mins=recentWork.reduce((n,x)=>n+(+x.min||0),0);analysis.push(`直近7日間は運動${recentWork.length}回、合計${mins}分の記録があります。`);let types=new Set(recentWork.map(x=>x.type));plan.push(types.has('背中')||types.has('お尻')?'次回は前回と違う部位を軽めに行うか、回復日を設ける。':'次回はフォームを優先した背中・お尻の基礎トレーニングを検討する。')}
+ if(possible>0){let rate=Math.round(done/possible*100);analysis.push(`習慣チェックは直近の記録日で${rate}%達成（${done}/${possible}項目）。`);plan.push(rate<50?'チェック項目を全部こなそうとせず、今日は水分補給と睡眠など1〜2項目に絞る。':'できている習慣を維持し、明日も同じ時間帯に実行する。')}
+ else {analysis.push('習慣チェックのデータがまだありません。');plan.push('今日の習慣チェックから、できた項目だけでよいので記録する。')}
+ if(recentMeasures.length>=2){let delta=+(Number(recentMeasures.at(-1).weight)-Number(recentMeasures[0].weight)).toFixed(1);analysis.push(`直近の測定では${delta>0?'+':''}${delta}kgの変化があります。測定回数が少ない場合や水分・月経周期などでも変動するため、これだけで脂肪の増減は判断しません。`)}
+ else analysis.push('体重の傾向を見るには複数回の測定が必要です。毎日の数字に一喜一憂せず、同じ条件で定期的に記録しましょう。');
+ coachAnalysis.innerHTML=analysis.map(x=>`<div class="listitem">• ${esc(x)}</div>`).join('');
+ coachPlan.innerHTML='<ol>'+plan.map(x=>`<li style="margin:8px 0">${esc(x)}</li>`).join('')+'</ol><p class="muted">体調不良・痛み・強い疲労がある日は運動を休み、食事を減らして帳尻合わせしないこと。</p>';
+ let all=[...db.measures].filter(x=>x.weight).sort((a,b)=>a.date.localeCompare(b.date));
+ if(all.length>=4){let last=all.slice(-4),span=(new Date(last.at(-1).date)-new Date(last[0].date))/86400000;let change=+(Number(last.at(-1).weight)-Number(last[0].weight)).toFixed(1);plateauAnalysis.innerHTML=`直近${Math.round(span)}日間の測定4件で${change>0?'+':''}${change}kgです。短期間の横ばいは珍しくありません。測定条件、睡眠、便通、月経周期、塩分・水分なども確認し、少なくとも数週間の傾向で判断しましょう。体重が動かないからといって食事を極端に減らす必要はありません。`}
+ else plateauAnalysis.textContent='停滞の判定に必要な測定データがまだ足りません。まずは同じ条件で週数回程度の記録を続け、数週間単位で傾向を見ましょう。';
+ coachMemoHistory.innerHTML=db.coachMemos.slice(0,5).map(x=>`<div class="listitem"><b>${esc(x.date)}</b><br>${esc(x.text)}</div>`).join('')||'<div class="empty">メモはまだありません</div>';
+}
+
+function init(){setDefaults();startWeight.value=db.settings.startWeight;goalWeight.value=db.settings.goalWeight;eventDate.value=db.settings.eventDate;renderAll();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+const todayEl=document.getElementById('today');init();
+</script>
+</body></html>
