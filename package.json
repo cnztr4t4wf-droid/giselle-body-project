@@ -1,0 +1,9 @@
+{
+  "name": "giselle-body-project-v3",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "openai": "^6.0.0"
+  }
+}

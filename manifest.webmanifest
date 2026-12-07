@@ -1,9 +1,9 @@
 {
-  "name": "GISELLE BODY PROJECT",
-  "short_name": "Body Project",
+  "name": "GISELLE BODY PROJECT v3.0",
+  "short_name": "GISELLE BODY",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f8f3f5",
   "theme_color": "#ead8e1",
-  "description": "成人式までのボディメイク記録アプリ"
+  "description": "AI body make project"
 }
