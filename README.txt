@@ -1,36 +1,23 @@
-GISELLE BODY PROJECT v3.0 — iPhone PWA + AI coach
+GISELLE BODY PROJECT — 無料コーチ版
 
-この版はv2.0の画面・記録機能を引き継ぎ、AIチャットと画像入力のフロントエンド、Vercel用APIを追加しています。既存データを残すため localStorage key `gbp_v1` は変更していません。
+この版は既存のPWA記録機能を維持し、Vercel/OpenAI APIを使わない端末内コーチ機能に変更したものです。
 
-重要：ZIPをアップロードしただけではAIはまだ接続されません。GitHub Pagesは静的サイトなので、AI APIはVercel等のサーバーに別途デプロイし、OpenAI APIキーをサーバー環境変数に設定する必要があります。ChatGPT Plus/Freeの契約とOpenAI API利用料は別です。API利用は従量課金です。
+無料コーチについて
+- 相談内容のキーワードと、端末内に保存された直近の食事・運動・体重記録を参照して定型ルールで回答します。
+- APIキー不要、外部サーバー不要、AI利用料なし。
+- ChatGPTのような生成AIではありません。自由な会話、複雑な推論、画像認識はできません。
+- 食事写真を添付しても画像の内容は解析しません。料理名・食材・量をテキストでも入力してください。
+- チャット履歴・記録は同じブラウザのlocalStorageに保存されます。端末変更やブラウザデータ消去に備え、レポート画面からJSONバックアップを保存してください。
 
-構成
-- index.html / manifest.webmanifest / sw.js : PWA
-- api/coach.js : Vercel serverless API（OpenAI Responses API、サーバー側キー）
-- package.json / vercel.json : Vercel設定
+GitHubへの反映
+1. ZIPを展開します。
+2. GitHubリポジトリ cnztr4t4wf-droid/giselle-body-project を開きます。
+3. index.html と sw.js をリポジトリ直下で置き換えてCommitします。api/coach.js、package.json、vercel.jsonは無料版では使用しません。残しても動作には影響しません。
+4. GitHub Pagesの更新後、Safariでページを再読み込みします。ホーム画面アプリが古い表示の場合はSafariでサイトを開き直してからホーム画面アプリを再起動してください。
+5. VercelのImport/Deploy画面はこの無料版では使いません。Deployせず閉じて構いません。
 
-セットアップ概要
-1) GitHubリポジトリのmainブランチに、このフォルダ内のファイルをアップロードして既存ファイルを置き換える。apiフォルダも作成する。ZIPそのものをGitHubのファイル一覧に置くだけでは動きません。
-2) Vercelにログインし、GitHubから同じリポジトリをImportする。Root Directoryはリポジトリのルートのままにする。
-3) Vercel Project Settings > Environment Variables に次を追加する。
-   OPENAI_API_KEY = OpenAI Platformで発行したAPI key（秘密。GitHubやindex.htmlには絶対に書かない）
-   OPENAI_MODEL = gpt-6.2-astra（利用可能なモデルに応じて変更可）
-   ALLOWED_ORIGIN = https://cnztr4t4wf-droid.github.io
-4) Deployする。公開後、Vercelのドメインを確認する。
-5) iPhoneでGISELLE BODY PROJECTを開き、「設定」>「AIコーチ接続設定」に `https://あなたのVercelドメイン/api/coach` を入力して保存。
-6) 「コーチ」画面でテキストまたは写真を送って接続テストする。
-
-データ・セキュリティ
-- OpenAI APIキーはVercel環境変数だけに置きます。アプリ画面・GitHubに貼らないでください。
-- GitHub Pages上の個人用アプリからVercel APIへ接続する設計です。CORSは既定でこのGitHub Pagesのoriginだけ許可します。GitHub PagesのURLが変わったらVercelのALLOWED_ORIGINも変更してください。
-- APIは簡易的にIPごとの1時間20リクエスト制限を実装しています。ただしサーバーレス環境のメモリ内制限なので強固な認証・課金防止策ではありません。URLを公開・共有しないでください。利用状況と支出上限をOpenAI Platform側でも設定してください。
-- 食事記録・測定・体調メモ・会話文脈の一部はAI回答のためOpenAI APIに送信されます。写真は選択して送信したときだけ送られ、ブラウザ内で縮小してから送信します。機微な情報や顔・個人情報が写った写真は送らないでください。
-- 写真から食品の種類は推測できますが、量・カロリー・PFCを正確に判定できるものではありません。必要に応じて量や材料を入力してください。
-- 既存の食事・体重・運動等の記録は同じブラウザのlocalStorageに残ります。念のため更新前にアプリの「レポート」からJSONバックアップを取ってください。
-
-更新後にホーム画面アプリが古い画面を表示する場合
-- Safariでサイトを再読み込みする。反映に時間がかかる場合は少し待つ。
-- PWAのキャッシュはgbp-shell-v3へ更新するよう設定済みです。
+データ
+既存データとの互換性を保つためlocalStorage key gbp_v1を維持しています。更新前に念のためアプリの「レポート」からJSONバックアップを取ることを推奨します。
 
 健康上の注意
-このアプリは医療・栄養指導の代替ではありません。体調不良や痛みがある日は休息を優先し、極端な食事制限や急激な減量をしないでください。
+このアプリは医療診断や個別の栄養指導の代替ではありません。極端な食事制限は行わず、痛みや体調不良がある日は運動を中止してください。

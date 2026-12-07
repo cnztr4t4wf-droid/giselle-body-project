@@ -119,12 +119,12 @@ footer{text-align:center;color:#ab9ba2;font-size:10px;padding:15px}
 <section id="coach" class="page">
  <h2>専属ボディメイクコーチ</h2>
  <div class="card">
-  <div class="row between"><h3>AI専属コーチ v3.0</h3><span class="tag">生成AI</span></div>
-  <p class="muted" style="line-height:1.7">食事・運動・体重・習慣の記録を参考に、会話形式で作戦を一緒に考えます。食事写真も送れます。</p>
-  <div class="small-note">※AIの返答は目安です。写真だけでカロリーや栄養素、量を正確に確定することはできません。必要なら食材・量を追加で教えてください。</div>
+  <div class="row between"><h3>専属コーチ・無料モード</h3><span class="tag">端末内で動作</span></div>
+  <p class="muted" style="line-height:1.7">食事・運動・体重・習慣の記録と相談内容に応じて、あらかじめ用意したコーチングルールで回答します。通信やAPIキーは不要です。</p>
+  <div class="small-note">※ChatGPTのような生成AIではなく、記録とキーワードに基づく自動アドバイスです。写真の中身を自動認識する機能はありません。写真を添付した場合は、食材や量も文章で教えてください。</div>
  </div>
  <div class="card ai-chat">
-  <h3>AIコーチに相談する</h3>
+  <h3>コーチに相談する</h3>
   <div id="aiChatLog" class="chatlog"><div class="bubble ai">こんにちは！今日の食事や運動、体調、目標について何でも相談してね。記録がある場合は、直近の内容も参考にするよ。</div></div>
   <div class="chat-tools"><label style="margin:0">食事・食品の写真（任意）<input id="aiPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><img id="aiPhotoPreview" class="preview" hidden alt="送信する写真のプレビュー"></div>
   <div class="chat-send"><textarea id="aiMessage" rows="3" placeholder="例：今日の昼ごはん、バランスどう思う？"></textarea><button class="primary" id="aiSendBtn" onclick="sendAIMessage()">送信</button></div>
@@ -133,7 +133,7 @@ footer{text-align:center;color:#ab9ba2;font-size:10px;padding:15px}
  </div>
  <div class="card">
   <h3>今日の記録からの自動コーチング</h3>
-  <p class="muted" style="line-height:1.7">AIに接続できないときも、端末内の記録ベース分析は引き続き使えます。</p>
+  <p class="muted" style="line-height:1.7">端末内の記録と相談内容を使って、無料で自動アドバイスします。回答は定型ルールに基づくため、自由な質問への対応には限界があります。</p>
   <button class="primary" onclick="renderCoach()">今日のコーチングを更新</button>
   <div id="coachAnalysis" style="font-size:14px;line-height:1.8;margin-top:12px">記録を読み込んでいます…</div>
   <h3 style="margin-top:16px">次の24時間プラン</h3><div id="coachPlan" style="font-size:13px;line-height:1.8"></div>
@@ -145,8 +145,8 @@ footer{text-align:center;color:#ab9ba2;font-size:10px;padding:15px}
 <section id="settings" class="page">
  <h2>設定</h2>
  <div class="card"><h3>目標設定</h3><label>現在の開始体重 kg</label><input type="number" step=".1" id="startWeight"><label>目標体重 kg（参考値）</label><input type="number" step=".1" id="goalWeight"><label>成人式の日付（予定日が分かったら変更）</label><input type="date" id="eventDate"><button class="primary" onclick="saveSettings()">設定を保存</button><p class="muted">目標体重は仮の目安。体格・健康状態・筋肉量を踏まえて調整し、数字を達成するために無理な減量はしないでください。</p></div>
- <div class="card"><h3>AIコーチ接続設定</h3><label>Vercel API URL（末尾を /api/coach にする）</label><input id="aiEndpoint" type="url" placeholder="https://your-project.vercel.app/api/coach"><button class="primary" onclick="saveAIEndpoint()">AI接続先を保存</button><p class="muted">ここにはVercelで公開したAPIのURLだけを入力します。OpenAI APIキーは絶対に入力しないでください。APIキーはVercelの環境変数に保存します。</p></div>
- <div class="card"><h3>このアプリについて</h3><p class="muted" style="line-height:1.8">このWebアプリはセルフ記録・振り返り用です。医療診断、栄養士による評価、AIによる画像解析は行いません。食事写真は保存できますが、写真から自動でカロリーや栄養素を推定する機能はありません。</p><button class="danger" onclick="resetAll()">全データを削除</button></div>
+
+ <div class="card"><h3>このアプリについて</h3><p class="muted" style="line-height:1.8">このWebアプリはセルフ記録・振り返り用です。無料コーチは端末内のルールベース機能で、生成AI・医療診断・栄養士による評価・画像認識は行いません。</p><button class="danger" onclick="resetAll()">全データを削除</button></div>
 </section>
 <footer>GISELLE BODY PROJECT · Small steps, lasting change.</footer>
 </main>
@@ -227,17 +227,43 @@ function renderCoach(){
 }
 
 
-// v3.0 AI coach: existing localStorage key is intentionally preserved so v2 records remain.
-function saveAIEndpoint(){const v=document.getElementById('aiEndpoint').value.trim().replace(/\/$/,'');if(v&&!/^https:\/\//i.test(v))return alert('https:// から始まるURLを入力してください');db.settings.aiEndpoint=v;localStorage.setItem(KEY,JSON.stringify(db));alert(v?'AI接続先を保存しました。':'AI接続先を空にしました。')}
+// Free on-device coach: no external API, no API key, no network requests.
 function renderAIChat(){const el=document.getElementById('aiChatLog');if(!el)return;const chats=db.aiChats||[];if(!chats.length)return;el.innerHTML=chats.slice(-30).map(x=>`<div class="bubble ${x.role==='user'?'user':'ai'}">${esc(x.text)}</div>`).join('');el.scrollTop=el.scrollHeight}
-function clearAIChat(){if(!confirm('この端末に保存したAIチャット履歴を削除しますか？'))return;db.aiChats=[];localStorage.setItem(KEY,JSON.stringify(db));renderAIChat();document.getElementById('aiStatus').textContent='チャット履歴を削除しました。'}
-function aiContext(){const d=today(),cut=new Date();cut.setDate(cut.getDate()-6);const since=cut.toISOString().slice(0,10);const meals=db.meals.filter(x=>x.date>=since&&x.date<=d).slice(0,25).map(x=>({date:x.date,type:x.type,description:x.desc,calories:x.cal||'',protein:x.protein||'',fat:x.fat||'',carbs:x.carb||''}));const workouts=db.workouts.filter(x=>x.date>=since&&x.date<=d).slice(0,20).map(x=>({date:x.date,type:x.type,description:x.desc,minutes:x.min||''}));const measures=db.measures.filter(x=>x.date>=since&&x.date<=d).slice(0,10).map(x=>({date:x.date,weight:x.weight||'',bodyFat:x.fat||''}));const habits=Object.entries(db.habits).filter(([k])=>k>=since&&k<=d);return {settings:{startWeight:db.settings.startWeight,goalWeight:db.settings.goalWeight,eventDate:db.settings.eventDate},recentMeals:meals,recentWorkouts:workouts,recentMeasurements:measures,recentHabits:habits,coachMemos:(db.coachMemos||[]).slice(0,5).map(x=>({date:x.date,text:x.text})),conditions:(db.conditions||[]).filter(x=>x.date>=since).slice(0,5).map(x=>({date:x.date,mood:x.mood,note:x.note}))}}
-async function prepareAIImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{const max=1400,scale=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',0.82))}catch(e){URL.revokeObjectURL(url);reject(e)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('画像を読み込めませんでした'))};img.src=url})}
-async function sendAIMessage(){const msg=document.getElementById('aiMessage').value.trim(),file=document.getElementById('aiPhoto').files[0],endpoint=(db.settings.aiEndpoint||'').trim();if(!endpoint)return alert('先に「設定」→「AIコーチ接続設定」でVercel API URLを保存してください。');if(!msg&&!file)return alert('相談内容を入力するか、写真を選んでください。');if(file&&file.size>12*1024*1024)return alert('元の写真は12MB以下にしてください。送信時に自動で縮小します。');if(file&&!/^image\/(jpeg|png|webp|gif)$/.test(file.type))return alert('JPEG・PNG・WEBP・GIF画像を選んでください。');const btn=document.getElementById('aiSendBtn'),status=document.getElementById('aiStatus');btn.disabled=true;btn.textContent='送信中';status.textContent='AIコーチが考えています…';let imageDataUrl=null;try{if(file)imageDataUrl=await prepareAIImage(file);const userText=msg||(file?'この食事写真を見て、見た目から分かる範囲でフィードバックして。':'');db.aiChats=db.aiChats||[];db.aiChats.push({role:'user',text:userText+(file?' [写真を添付]':'')});renderAIChat();document.getElementById('aiMessage').value='';document.getElementById('aiPhoto').value='';document.getElementById('aiPhotoPreview').hidden=true;const history=db.aiChats.slice(0,-1).slice(-10).map(x=>({role:x.role,content:x.text}));const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:userText,history,context:aiContext(),imageDataUrl})});let data={};try{data=await res.json()}catch(e){}if(!res.ok)throw new Error(data.error||`APIエラー (${res.status})`);if(!data.reply)throw new Error('AIから回答が返りませんでした');db.aiChats.push({role:'assistant',text:data.reply});localStorage.setItem(KEY,JSON.stringify(db));renderAIChat();status.textContent='回答しました。';}catch(e){status.textContent='接続できませんでした：'+e.message;db.aiChats=db.aiChats||[];if(db.aiChats.at(-1)?.role==='user'){db.aiChats.pop();localStorage.setItem(KEY,JSON.stringify(db));renderAIChat();document.getElementById('aiMessage').value=msg;} }finally{btn.disabled=false;btn.textContent='送信'}}
+function clearAIChat(){if(!confirm('この端末に保存したコーチ履歴を削除しますか？'))return;db.aiChats=[];localStorage.setItem(KEY,JSON.stringify(db));renderAIChat();document.getElementById('aiStatus').textContent='チャット履歴を削除しました。'}
+function localCoachReply(message,hasPhoto){
+ const q=message.toLowerCase(),d=today(),cut=new Date();cut.setDate(cut.getDate()-6);const since=cut.toISOString().slice(0,10);
+ const meals=db.meals.filter(x=>x.date>=since&&x.date<=d),works=db.workouts.filter(x=>x.date>=since&&x.date<=d),measures=db.measures.filter(x=>x.weight).sort((a,b)=>a.date.localeCompare(b.date));
+ const latest=measures.at(-1),first=measures[0],weight=latest?Number(latest.weight):Number(db.settings.startWeight||64.8),goal=Number(db.settings.goalWeight||52);
+ const mealText=meals.length?`直近7日間の食事記録は${meals.length}件。`:'直近7日間の食事記録はまだありません。';
+ const workText=works.length?`運動は${works.length}回、合計${works.reduce((n,x)=>n+(Number(x.min)||0),0)}分記録されています。`:'直近7日間の運動記録はまだありません。';
+ const base=`【記録の確認】\n${mealText}${workText}\n最新の登録体重は${weight.toFixed(1)}kg、仮目標は${goal.toFixed(1)}kgです。\n\n`;
+ if(hasPhoto)return base+'写真は添付されたことを確認したよ。ただし、この無料モードでは画像の中身を自動認識できないため、料理名・食材・量（ご飯何杯、肉何切れなど）を文章でも教えてね。写真だけからカロリーやPFCを推測して断定することはしないよ。';
+ if(/停滞|減らない|変わらない|体重.*(増|減)|増えた|太った/.test(q)){
+  let trend='体重の記録がまだ少ないため、停滞とは判断できません。';
+  if(measures.length>=3){const recent=measures.slice(-7).map(x=>Number(x.weight)).filter(Number.isFinite);if(recent.length>=3){const diff=recent.at(-1)-recent[0];trend=`直近の記録では${diff>0?'+':''}${diff.toFixed(1)}kgの変化です。水分・塩分・便通・月経周期でも体重は動くため、短期間の数字だけで脂肪の増減は判断できません。`;}}
+  return base+`【停滞チェック】\n${trend}\n【次にすること】\n・食事を抜いたり、炭水化物や脂質を極端に減らしたりしない\n・同じ条件で測定し、7日平均を数週間単位で比較する\n・睡眠、便通、塩分、月経周期、活動量も一緒に振り返る\n急いで食事量を減らすのではなく、まず記録の質を整えよう。`;
+ }
+ if(/運動|筋トレ|トレーニング|メニュー|背中|お尻|脚/.test(q)){
+  return base+'【今日の自宅メニュー・約15分】\n1. 肩甲骨を寄せるタオルローイング 12回×2セット\n2. バードドッグ 左右8回×2セット\n3. ヒップリフト 12回×2セット\n4. 胸を開くストレッチ 30秒×2回\n反動を使わず、痛みのない範囲で行おう。疲労が強い日は休息か軽い散歩に変更してね。';
+ }
+ if(/食事|ごはん|ご飯|昼|朝|夜|間食|お菓子|カロリー|pfc|たんぱく|タンパク/.test(q)){
+  const recent=meals.slice(0,8).map(x=>`・${x.date} ${x.type}：${x.desc}`).join('\n');
+  return base+`【食事の見直し】\n${recent||'食事の内容がまだ登録されていないので、食べたものと量を教えてね。'}\n\n基本は、主食＋たんぱく質源＋野菜・果物などを組み合わせること。食事を抜いて帳尻合わせをせず、炭水化物・脂質も適量を確保しよう。\n\n具体的な評価には、料理名だけでなく量（ご飯の量、肉・魚の大きさ、調理油やドレッシング）も必要だよ。`;
+ }
+ if(/明日|予定|プラン|計画/.test(q)){
+  return base+'【明日の小さなプラン】\n・食事：3食を基本に、主食とたんぱく質源を組み合わせる。間食も必要なら取り入れる\n・運動：体調がよければ背中中心の自宅トレーニングを10〜15分。疲れていたら散歩か休息\n・習慣：水分補給と睡眠時間を確保\n一度に全部を完璧にしなくてOK。まず1つ実行しよう。';
+ }
+ if(/やる気|モチベ|サボ|続か|つらい|しんどい|疲れ/.test(q)){
+  return base+'今日は大きなことをしなくていいよ。食事を抜かず、水分をとって、できそうなら5〜10分だけ身体を動かす。それも難しければ休んでOK。1日できなかったことを理由に、翌日から極端に頑張る必要はないよ。明日は通常のペースに戻そう。';
+ }
+ const delta=first&&latest?Number((Number(latest.weight)-Number(first.weight)).toFixed(1)):null;
+ return base+`【今日のコーチング】\n${delta===null?'体重の変化を評価するには、日付をそろえた複数回の記録が必要です。':'記録期間内の体重差は'+(delta>0?'+':'')+delta+'kgです。単日の増減ではなく長期傾向を見よう。'}\n\n今の相談に合わせて、もう少し具体的に答えるには「食事」「運動」「体重の停滞」「明日の計画」のどれについて知りたいか、または食べたもの・困っていることを詳しく書いてね。\n\n※このコーチは端末内の定型ルールで回答しており、ChatGPTのような生成AIではありません。`;
+}
+function sendAIMessage(){const input=document.getElementById('aiMessage'),file=document.getElementById('aiPhoto'),msg=input.value.trim(),photo=file.files[0];if(!msg&&!photo)return alert('相談内容を入力するか、写真を選んでください。');const status=document.getElementById('aiStatus');const userText=msg||(photo?'この写真について相談したいです。':'');db.aiChats=db.aiChats||[];db.aiChats.push({role:'user',text:userText+(photo?' [写真を添付]':'')});const reply=localCoachReply(msg,!!photo);db.aiChats.push({role:'assistant',text:reply});localStorage.setItem(KEY,JSON.stringify(db));input.value='';file.value='';document.getElementById('aiPhotoPreview').hidden=true;renderAIChat();status.textContent='端末内の記録を使って回答しました（外部送信なし）。';}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='aiPhoto'){const f=e.target.files[0],p=document.getElementById('aiPhotoPreview');if(!f){p.hidden=true;return}const r=new FileReader();r.onload=()=>{p.src=r.result;p.hidden=false};r.readAsDataURL(f)}});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='aiMessage'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAIMessage()}});
 
-function init(){setDefaults();startWeight.value=db.settings.startWeight;goalWeight.value=db.settings.goalWeight;eventDate.value=db.settings.eventDate;const ep=document.getElementById('aiEndpoint');if(ep)ep.value=db.settings.aiEndpoint||'';renderAll();renderAIChat();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+function init(){setDefaults();startWeight.value=db.settings.startWeight;goalWeight.value=db.settings.goalWeight;eventDate.value=db.settings.eventDate;renderAll();renderAIChat();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 const todayEl=document.getElementById('today');init();
 </script>
 </body></html>
